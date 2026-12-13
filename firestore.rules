@@ -1,0 +1,55 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function isStaff() {
+      return request.auth != null; // admin (email) atau kasir (sesi anonim setelah login)
+    }
+    function isAdmin() {
+      return request.auth != null
+        && exists(/databases/$(database)/documents/admin/$(request.auth.uid));
+    }
+
+    // Data admin: hanya bisa dibaca oleh pemilik uid-nya, tidak bisa ditulis dari klien
+    match /admin/{uid} {
+      allow read: if request.auth != null && request.auth.uid == uid;
+      allow write: if false;
+    }
+
+    // Karyawan: dibaca publik agar login kasir bisa dicocokkan. Hanya admin yang menulis.
+    // Catatan: hash & salt ikut terbaca. Untuk keamanan lebih tinggi, pindahkan validasi login ke Cloud Function.
+    match /karyawan/{id} {
+      allow read: if true;
+      allow create, update, delete: if isAdmin();
+    }
+
+    match /pengaturan/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
+    match /layanan/{id} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    match /addon/{id} {
+      allow read: if isStaff();
+      allow write: if isAdmin();
+    }
+
+    match /pelanggan/{id} {
+      allow read, create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    match /transaksi/{id} {
+      allow read, create, update: if isStaff();
+      allow delete: if isAdmin();
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
