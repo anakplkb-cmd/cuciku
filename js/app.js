@@ -1,4 +1,5 @@
 // ================= APLIKASI KASIR & ADMIN =================
+import { printHtml, notaHtml, laporanHtml } from './print.js';
 import { $, $$, esc, rupiah, fmtTgl, fmtHari, fmtTglPendek, isToday, toast, uid, compressImage, initInstall, withSplash, sleep } from './common.js';
 import { PREVIEW, dbList, dbSave, dbDelete, getSettings, saveSettings, sha256, randomSalt, loginAdmin, loginKasir, onAuth, getAdminNama, logoutAll } from './db.js';
 
@@ -17,7 +18,7 @@ const VIEWS = {};
 const ADMIN_ONLY = ['karyawan', 'pengaturan', 'slides'];
 const TITLES = {
   dashboard: 'Beranda', kasir: 'Kasir', antrean: 'Antrean', layanan: 'Layanan & Harga', promo: 'Kode Promo',
-  pelanggan: 'Pelanggan', laporan: 'Laporan', slides: 'Slide Landing', karyawan: 'Kasir & Akun', pengaturan: 'Pengaturan'
+  pelanggan: 'Pelanggan', laporan: 'Laporan', slides: 'Slide Landing', karyawan: 'Kasir & Akun', pengaturan: 'Logo & Usaha'
 };
 const SEARCHABLE = ['dashboard', 'kasir', 'antrean', 'layanan', 'promo', 'pelanggan'];
 const STATUS = { antre: 'Antre', dicuci: 'Sedang Dicuci', selesai: 'Selesai' };
@@ -84,7 +85,7 @@ function go(page) {
 function openMore() {
   const items = [
     ['promo', 'fa-ticket', 'Promo', true], ['pelanggan', 'fa-users', 'Pelanggan', true], ['laporan', 'fa-chart-column', 'Laporan', true],
-    ['slides', 'fa-images', 'Slide', false], ['karyawan', 'fa-user-gear', 'Kasir & Akun', false], ['pengaturan', 'fa-gear', 'Pengaturan', false]
+    ['slides', 'fa-images', 'Slide', false], ['karyawan', 'fa-user-gear', 'Kasir & Akun', false], ['pengaturan', 'fa-gear', 'Logo & Usaha', false]
   ].filter(([, , , all]) => all || isAdmin());
   openModal('Menu Lainnya', `<div class="menu-grid">${items.map(([k, ic, l]) =>
     `<button data-nav="${k}"><i class="fa-solid ${ic}"></i>${l}</button>`).join('')}</div>`);
@@ -132,6 +133,8 @@ document.addEventListener('click', async (e) => {
     const bayar = el('[data-bayar]'); if (bayar) return tandaiLunas(bayar.dataset.bayar);
     const hapusTx = el('[data-hapus-tx]'); if (hapusTx) return hapusKoleksi('transaksi', hapusTx.dataset.hapusTx, 'Transaksi');
 
+    const nt = el('[data-nota]'); if (nt) return cetakNotaById(nt.dataset.nota);
+    if (el('[data-cetak-laporan]')) return cetakLaporan();
     if (el('[data-layanan-new]')) return formLayanan();
     const le = el('[data-layanan-edit]'); if (le) return editItem('layanan', le.dataset.layananEdit);
     const ld = el('[data-layanan-del]'); if (ld) return hapusKoleksi('layanan', ld.dataset.layananDel, 'Layanan');
@@ -445,7 +448,7 @@ async function openTransaksi(layananId = null) {
       jenis_kendaraan: st.jenis
     }, existing?.id);
 
-    await dbSave('transaksi', {
+    const txPayload = {
       jenis_kendaraan: st.jenis,
       plat_nomor: plat,
       pelanggan_id: pelangganId,
@@ -462,13 +465,14 @@ async function openTransaksi(layananId = null) {
       status_bayar: f.get('bayar') === 'lunas' ? 'lunas' : 'belum',
       kasir_nama: session?.nama || '-',
       ts: Date.now()
-    });
+    };
+    const txId = await dbSave('transaksi', txPayload);
     if (st.promo) {
       await dbSave('promo', { terpakai: (st.promo.terpakai || 0) + 1 }, st.promo.id);
     }
     closeModal();
     toast('Transaksi tersimpan');
-    go('antrean');
+    openNotaPicker({ id: txId, ...txPayload }, true);
   };
 
   renderPaket();
@@ -500,6 +504,7 @@ VIEWS.antrean = async () => {
             ${t.status_cuci === 'antre' ? `<button class="btn btn-primary btn-sm" data-cuci="${t.id}" data-to="dicuci"><i class="fa-solid fa-play"></i> Mulai</button>` : ''}
             ${t.status_cuci === 'dicuci' ? `<button class="btn btn-primary btn-sm" data-cuci="${t.id}" data-to="selesai"><i class="fa-solid fa-check"></i> Selesai</button>` : ''}
             ${t.status_bayar !== 'lunas' ? `<button class="btn btn-soft btn-sm" data-bayar="${t.id}">Tandai Lunas</button>` : ''}
+            <button class="btn btn-ghost btn-sm" data-nota="${t.id}"><i class="fa-solid fa-receipt"></i> Nota</button>
             ${isAdmin() ? `<button class="btn btn-danger btn-icon" data-hapus-tx="${t.id}" aria-label="Hapus"><i class="fa-solid fa-trash"></i></button>` : ''}
           </div>
         </div>
@@ -754,6 +759,7 @@ VIEWS.laporan = async () => {
       ${[['hari', 'Hari Ini'], ['minggu', '7 Hari'], ['bulan', 'Bulan Ini']].map(([k, l]) =>
         `<button class="chip ${laporanRange === k ? 'on' : ''}" data-range="${k}">${l}</button>`).join('')}
     </div>
+    <button class="btn btn-primary btn-block" style="margin-top:12px" data-cetak-laporan><i class="fa-solid fa-file-pdf"></i> Cetak / Simpan PDF</button>
     <div class="kpis" style="margin-top:12px">
       ${kpi('fa-car-side', 'ic-p', 'Kendaraan', data.length)}
       ${kpi('fa-wallet', 'ic-g', 'Pendapatan lunas', rupiah(omzet))}
@@ -1099,4 +1105,63 @@ withSplash($('#splash'), async () => {
 
 if ('serviceWorker' in navigator) {
   window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.error));
+}
+
+// ================= CETAK NOTA & LAPORAN =================
+async function cetakNotaById(id) {
+  const tx = (await dbList('transaksi', 500)).find((t) => t.id === id);
+  if (!tx) return toast('Transaksi tidak ditemukan', true);
+  openNotaPicker(tx, false);
+}
+
+// Pilih ukuran kertas lalu cetak nota. `lanjut` = true bila dipanggil setelah transaksi baru disimpan.
+function openNotaPicker(tx, lanjut) {
+  openModal('Cetak Nota', `
+    <p class="hint" style="margin:-6px 0 14px">Pilih ukuran kertas printer kasir. Pilih "Simpan sebagai PDF" di dialog cetak jika tidak ada printer.</p>
+    <div class="row2">
+      <button class="btn btn-primary" data-size="58"><i class="fa-solid fa-receipt"></i> 58 mm</button>
+      <button class="btn btn-primary" data-size="80"><i class="fa-solid fa-receipt"></i> 80 mm</button>
+    </div>
+    <button class="btn btn-ghost btn-block" style="margin-top:10px" data-skip>${lanjut ? 'Lewati, lihat antrean' : 'Tutup'}</button>`);
+  $('#modal-body').onclick = async (e) => {
+    const b = e.target.closest('[data-size]');
+    if (b) {
+      const s = settings || await getSettings();
+      printHtml(notaHtml(tx, s, b.dataset.size));
+      return;
+    }
+    if (e.target.closest('[data-skip]')) { if (lanjut) go('antrean'); else closeModal(); }
+  };
+}
+
+async function cetakLaporan() {
+  const tx = await dbList('transaksi', 500);
+  const now = new Date();
+  const mulai = {
+    hari: new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(),
+    minggu: now.getTime() - 7 * 86400000,
+    bulan: new Date(now.getFullYear(), now.getMonth(), 1).getTime()
+  }[laporanRange];
+  const data = tx.filter((t) => t.ts >= mulai).sort((a, b) => a.ts - b.ts);
+  const lunas = data.filter((t) => t.status_bayar === 'lunas');
+  const perLayanan = {};
+  data.forEach((t) => {
+    const k = t.layanan_nama || '-';
+    perLayanan[k] = perLayanan[k] || { jumlah: 0, total: 0 };
+    perLayanan[k].jumlah++;
+    perLayanan[k].total += t.total || 0;
+  });
+  const ranking = Object.entries(perLayanan).sort((a, b) => b[1].total - a[1].total);
+  const label = { hari: 'Hari ini', minggu: '7 hari terakhir', bulan: 'Bulan ini' }[laporanRange];
+  const s = settings || await getSettings();
+  printHtml(laporanHtml({
+    s,
+    label,
+    totalKendaraan: data.length,
+    omzet: sumLunas(data),
+    diskon: data.reduce((sum, t) => sum + (t.diskon || 0), 0),
+    belumLunas: data.length - lunas.length,
+    ranking,
+    rows: data
+  }));
 }

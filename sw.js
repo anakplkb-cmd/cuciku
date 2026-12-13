@@ -1,9 +1,9 @@
 // Service worker CuciKu: network-first untuk halaman & aset agar pembaruan langsung terlihat,
 // dengan cadangan cache saat offline.
-const CACHE = 'cuciku-v2';
+const CACHE = 'cuciku-v3';
 const ASSETS = [
   './', './index.html', './app.html', './manifest.json',
-  './css/style.css', './js/config.js', './js/common.js', './js/db.js', './js/app.js', './js/landing.js',
+  './css/style.css', './js/config.js', './js/common.js', './js/db.js', './js/app.js', './js/landing.js', './js/print.js',
   './icons/icon-192.png', './icons/icon-512.png'
 ];
 
