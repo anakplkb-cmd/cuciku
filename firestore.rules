@@ -10,32 +10,45 @@ service cloud.firestore {
         && exists(/databases/$(database)/documents/admin/$(request.auth.uid));
     }
 
-    // Data admin: hanya bisa dibaca oleh pemilik uid-nya, tidak bisa ditulis dari klien
+    // Data admin: hanya pemilik uid yang bisa membaca. Tidak bisa diubah dari klien.
     match /admin/{uid} {
       allow read: if request.auth != null && request.auth.uid == uid;
       allow write: if false;
     }
 
-    // Karyawan: dibaca publik agar login kasir bisa dicocokkan. Hanya admin yang menulis.
-    // Catatan: hash & salt ikut terbaca. Untuk keamanan lebih tinggi, pindahkan validasi login ke Cloud Function.
+    // Akun kasir: dibaca publik agar login kasir bisa dicocokkan. Hanya admin yang menulis.
     match /karyawan/{id} {
       allow read: if true;
       allow create, update, delete: if isAdmin();
     }
 
+    // Landing page membaca data publik: pengaturan usaha (termasuk logo), slide, layanan, dan promo.
     match /pengaturan/{id} {
       allow read: if true;
       allow write: if isAdmin();
     }
 
+    match /slides/{id} {
+      allow read: if true;
+      allow write: if isAdmin();
+    }
+
     match /layanan/{id} {
-      allow read: if isStaff();
+      allow read: if true;
       allow write: if isAdmin();
     }
 
     match /addon/{id} {
       allow read: if isStaff();
       allow write: if isAdmin();
+    }
+
+    // Promo: admin mengelola penuh. Kasir hanya boleh menambah pemakaian (field terpakai).
+    match /promo/{id} {
+      allow read: if true;
+      allow create, delete: if isAdmin();
+      allow update: if isAdmin()
+        || (isStaff() && request.resource.data.diff(resource.data).affectedKeys().hasOnly(['terpakai']));
     }
 
     match /pelanggan/{id} {

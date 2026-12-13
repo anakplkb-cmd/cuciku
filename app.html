@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#6D4AFF">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="robots" content="noindex">
+<title>CuciKu - Aplikasi Kasir</title>
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icons/icon-192.png">
+<link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.min.js"></script>
+</head>
+<body>
+
+<div id="splash">
+  <div class="splash-logo" id="sp-logo"><i class="fa-solid fa-car-side"></i></div>
+  <div class="splash-name" id="sp-name">CuciKu</div>
+  <div class="splash-sub">Menyiapkan aplikasi...</div>
+  <div class="splash-bar"><span></span></div>
+</div>
+
+<!-- ============ LOGIN ============ -->
+<section class="auth hidden" id="auth">
+  <aside class="auth-side">
+    <div>
+      <div class="auth-brand" style="margin-bottom:0"><div class="logo" id="side-logo"><i class="fa-solid fa-car-side"></i></div><div><b id="side-name">CuciKu</b><small>Sistem kasir &amp; antrean</small></div></div>
+    </div>
+    <div>
+      <h2>Kelola cucian lebih cepat dan rapi</h2>
+      <p>Transaksi, antrean, promo, dan laporan pendapatan dalam satu aplikasi.</p>
+      <div class="auth-feat">
+        <div><i class="fa-solid fa-cash-register"></i> Kasir cepat dengan kode promo</div>
+        <div><i class="fa-solid fa-list-check"></i> Antrean kendaraan real-time</div>
+        <div><i class="fa-solid fa-chart-column"></i> Dashboard dan laporan pendapatan</div>
+      </div>
+    </div>
+    <div style="position:relative;z-index:1;font-size:12.5px;opacity:.8">&copy; <span id="side-year"></span> <span id="side-name2">CuciKu</span></div>
+  </aside>
+
+  <main class="auth-main">
+    <div class="auth-box fade-up">
+      <div class="auth-brand">
+        <div class="logo" id="mob-logo"><i class="fa-solid fa-car-side"></i></div>
+        <div><b id="mob-name">CuciKu</b><small>Masuk ke dashboard</small></div>
+      </div>
+      <h1>Selamat datang</h1>
+      <p class="lead">Pilih peran Anda, lalu masukkan akun.</p>
+
+      <div class="role-tabs" role="tablist">
+        <button type="button" data-role="admin" class="on">Admin</button>
+        <button type="button" data-role="kasir">Kasir</button>
+      </div>
+
+      <div id="login-alert" class="alert alert-err hidden"></div>
+
+      <form id="login-form" autocomplete="on">
+        <div class="field">
+          <label for="login-user" id="login-user-label">Email</label>
+          <input class="input" id="login-user" type="text" required autocomplete="username" placeholder="admin@email.com">
+        </div>
+        <div class="field">
+          <label for="login-pass">Kata sandi</label>
+          <div class="input-group">
+            <input class="input" id="login-pass" type="password" required autocomplete="current-password" placeholder="Masukkan kata sandi">
+            <button type="button" class="toggle" id="toggle-pass" aria-label="Tampilkan kata sandi"><i class="fa-regular fa-eye"></i></button>
+          </div>
+        </div>
+        <button class="btn btn-primary btn-block" type="submit" id="login-btn" style="margin-top:6px">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i> Masuk
+        </button>
+      </form>
+
+      <div class="auth-foot">
+        <a href="index.html"><i class="fa-solid fa-arrow-left"></i> Kembali ke beranda</a>
+      </div>
+      <div class="preview-note hidden" id="preview-note"><b>Mode Preview.</b> Admin: admin@demo.com / admin123. Kasir: kasir / kasir123.</div>
+    </div>
+  </main>
+</section>
+
+<!-- ============ APLIKASI ============ -->
+<div id="app" class="hidden">
+  <aside class="sidebar">
+    <div class="sb-brand"><div class="logo" id="sb-logo"><i class="fa-solid fa-car-side"></i></div><span id="sb-name">CuciKu</span></div>
+    <div class="sb-label">Utama</div>
+    <div class="sb-item active" data-nav="dashboard"><i class="fa-solid fa-chart-pie"></i>Beranda</div>
+    <div class="sb-item" data-nav="kasir"><i class="fa-solid fa-cash-register"></i>Kasir</div>
+    <div class="sb-item" data-nav="antrean"><i class="fa-solid fa-list-check"></i>Antrean</div>
+    <div class="sb-label">Katalog</div>
+    <div class="sb-item" data-nav="layanan"><i class="fa-solid fa-spray-can-sparkles"></i>Layanan</div>
+    <div class="sb-item" data-nav="promo"><i class="fa-solid fa-ticket"></i>Promo</div>
+    <div class="sb-item" data-nav="pelanggan"><i class="fa-solid fa-users"></i>Pelanggan</div>
+    <div class="sb-item" data-nav="laporan"><i class="fa-solid fa-chart-column"></i>Laporan</div>
+    <div class="sb-label" data-admin>Admin</div>
+    <div class="sb-item" data-nav="slides" data-admin><i class="fa-solid fa-images"></i>Slide Landing</div>
+    <div class="sb-item" data-nav="karyawan" data-admin><i class="fa-solid fa-user-gear"></i>Kasir &amp; Akun</div>
+    <div class="sb-item" data-nav="pengaturan" data-admin><i class="fa-solid fa-gear"></i>Pengaturan</div>
+    <div class="sb-foot">
+      <div class="sb-item" data-install><i class="fa-solid fa-mobile-screen"></i>Pasang Aplikasi</div>
+      <div class="sb-item" id="btn-logout"><i class="fa-solid fa-right-from-bracket"></i>Keluar</div>
+    </div>
+  </aside>
+
+  <main class="main">
+    <header class="topbar">
+      <div class="topbar-inner">
+        <div class="topbar-top">
+          <div style="min-width:0">
+            <small id="top-date"></small>
+            <h1 id="top-title">Beranda</h1>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="iconbtn" data-install title="Pasang aplikasi"><i class="fa-solid fa-mobile-screen"></i></button>
+            <button class="iconbtn" id="btn-top-logout" title="Keluar"><i class="fa-solid fa-user"></i></button>
+          </div>
+        </div>
+        <div class="search-row" id="search-row">
+          <label class="search"><i class="fa-solid fa-magnifying-glass"></i>
+            <input id="global-search" type="search" placeholder="Cari plat nomor, nama, atau layanan">
+          </label>
+        </div>
+      </div>
+    </header>
+    <div class="content"><div id="view" class="view"></div></div>
+  </main>
+
+  <button class="fab" id="fab" title="Transaksi baru" aria-label="Transaksi baru"><i class="fa-solid fa-plus"></i></button>
+
+  <nav class="bottom-nav" id="bottom-nav">
+    <div class="nav-item active" data-nav="dashboard"><i class="fa-solid fa-chart-pie"></i>Beranda</div>
+    <div class="nav-item" data-nav="kasir"><i class="fa-solid fa-cash-register"></i>Kasir</div>
+    <div class="nav-item" data-nav="antrean"><i class="fa-solid fa-list-check"></i>Antrean</div>
+    <div class="nav-item" data-nav="layanan"><i class="fa-solid fa-spray-can-sparkles"></i>Layanan</div>
+    <div class="nav-item" id="nav-more"><i class="fa-solid fa-grip"></i>Lainnya</div>
+  </nav>
+</div>
+
+<!-- MODAL -->
+<div class="overlay" id="modal">
+  <div class="sheet">
+    <div class="sheet-head">
+      <h3 id="modal-title">Judul</h3>
+      <button class="close" id="modal-close" aria-label="Tutup"><i class="fa-solid fa-xmark"></i></button>
+    </div>
+    <div id="modal-body"></div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script type="module" src="js/app.js"></script>
+</body>
+</html>

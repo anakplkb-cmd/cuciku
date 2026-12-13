@@ -3,1040 +3,115 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Cuci motor dan mobil cepat, rapi, dan terpercaya. Pesan layanan dan gunakan kode promo.">
 <meta name="theme-color" content="#6D4AFF">
-<meta name="apple-mobile-web-app-capable" content="yes">
-<title>CuciKu</title>
+<title>CuciKu - Cuci Motor &amp; Mobil</title>
 <link rel="manifest" href="manifest.json">
 <link rel="icon" href="icons/icon-192.png">
 <link rel="apple-touch-icon" href="icons/icon-192.png">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+<link rel="stylesheet" href="css/style.css">
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
 <script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
-<style>
-:root{
-  --primary:#6D4AFF; --primary-2:#4B2BD9; --accent:#FF6B1A;
-  --bg:#F5F6FA; --card:#FFFFFF; --text:#1B1B2F; --muted:#8A8FA3; --border:#ECEEF5;
-  --success:#22C55E; --warning:#F59E0B; --danger:#EF4444;
-  --radius-card:20px; --radius-pill:999px;
-  --shadow:0 6px 20px rgba(27,27,47,.06);
-}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
-html,body{height:100%}
-body{font-family:'Plus Jakarta Sans',system-ui,sans-serif;background:var(--bg);color:var(--text);font-size:15px;overflow-x:hidden}
-button,input,select,textarea{font:inherit;color:inherit}
-button{cursor:pointer;border:none;background:none}
-.hidden{display:none!important}
-
-/* ---------- Layar login ---------- */
-#login-screen{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px;
-  background:linear-gradient(160deg,var(--primary) 0%,var(--primary-2) 100%)}
-.login-card{width:100%;max-width:380px;background:rgba(255,255,255,.14);backdrop-filter:blur(18px);
-  -webkit-backdrop-filter:blur(18px);border:1px solid rgba(255,255,255,.28);border-radius:28px;padding:28px 22px;color:#fff}
-.login-brand{text-align:center;margin-bottom:20px}
-.login-brand .logo{width:64px;height:64px;border-radius:20px;background:#fff;color:var(--primary);
-  display:inline-flex;align-items:center;justify-content:center;font-size:30px;margin-bottom:10px}
-.login-brand h1{font-size:22px;font-weight:800}
-.login-brand p{font-size:13px;opacity:.85}
-.field{display:flex;flex-direction:column;gap:6px;margin-bottom:14px}
-.field label{font-size:12px;font-weight:600;opacity:.9}
-.input{width:100%;padding:13px 16px;border-radius:14px;border:1px solid var(--border);background:#fff;color:var(--text);outline:none;font-size:15px}
-.input:focus{border-color:var(--primary);box-shadow:0 0 0 3px rgba(109,74,255,.18)}
-.login-card .input{background:rgba(255,255,255,.95)}
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 20px;border-radius:var(--radius-pill);
-  font-weight:700;font-size:15px;transition:transform .15s,opacity .15s;width:100%}
-.btn:active{transform:scale(.98)}
-.btn-primary{background:var(--primary);color:#fff;box-shadow:0 8px 20px rgba(109,74,255,.35)}
-.btn-accent{background:var(--accent);color:#fff}
-.btn-light{background:#fff;color:var(--primary)}
-.btn-ghost{background:var(--bg);color:var(--text)}
-.btn-danger{background:#FEE2E2;color:var(--danger)}
-.btn-sm{width:auto;padding:8px 14px;font-size:13px}
-.login-error{background:rgba(239,68,68,.2);border:1px solid rgba(239,68,68,.4);color:#fff;padding:10px 12px;border-radius:12px;font-size:13px;margin-bottom:12px}
-.login-switch{margin-top:14px;text-align:center;font-size:13px;opacity:.9}
-.login-switch button{color:#fff;font-weight:700;text-decoration:underline}
-
-/* ---------- Shell aplikasi ---------- */
-#app{min-height:100vh;display:flex}
-.sidebar{display:none}
-.main{flex:1;min-width:0;padding-bottom:110px}
-
-/* Header ungu melengkung seperti desain referensi */
-.hero{background:linear-gradient(160deg,var(--primary) 0%,var(--primary-2) 100%);color:#fff;
-  padding:22px 20px 56px;border-radius:0 0 28px 28px;position:relative;overflow:hidden}
-.hero::after{content:"";position:absolute;right:-60px;top:-60px;width:180px;height:180px;border-radius:50%;background:rgba(255,255,255,.08)}
-.hero-top{display:flex;align-items:center;justify-content:space-between;position:relative;z-index:1}
-.hero small{opacity:.8;font-size:12px}
-.hero-title{font-size:20px;font-weight:800;margin-top:2px}
-.icon-btn{width:42px;height:42px;border-radius:14px;background:rgba(255,255,255,.2);display:inline-flex;align-items:center;justify-content:center;font-size:18px;color:#fff;position:relative}
-.icon-btn .dot{position:absolute;top:8px;right:9px;width:8px;height:8px;background:var(--accent);border-radius:50%;border:2px solid var(--primary)}
-.search-row{display:flex;gap:10px;margin-top:18px;position:relative;z-index:1}
-.search{flex:1;display:flex;align-items:center;gap:10px;background:#fff;border-radius:16px;padding:0 14px;height:48px;color:var(--muted)}
-.search input{border:none;outline:none;flex:1;background:transparent;color:var(--text);font-size:14px}
-.filter-btn{width:48px;height:48px;border-radius:16px;background:#fff;color:var(--primary);display:inline-flex;align-items:center;justify-content:center;font-size:16px}
-
-.content{padding:0 16px;margin-top:-30px;position:relative;z-index:2}
-.section-head{display:flex;align-items:center;justify-content:space-between;margin:22px 4px 12px}
-.section-head h3{font-size:16px;font-weight:800}
-.section-head a{font-size:13px;color:var(--primary);font-weight:700;cursor:pointer}
-.hashtag{font-size:16px;font-weight:800;margin:20px 4px 12px}
-
-/* Kartu promo hitam dengan tombol oranye */
-.promo{background:#111;color:#fff;border-radius:var(--radius-card);padding:18px;position:relative;overflow:hidden;min-height:130px}
-.promo .tag{display:inline-block;background:#fff;color:#111;font-size:11px;font-weight:700;padding:4px 10px;border-radius:var(--radius-pill);margin-bottom:10px}
-.promo h4{font-size:17px;font-weight:800;line-height:1.25}
-.promo .big{font-size:34px;font-weight:800;color:var(--accent);line-height:1}
-.promo .btn{width:auto;padding:9px 18px;margin-top:12px;font-size:13px;background:var(--accent);color:#fff}
-.promo .sub{font-size:11px;opacity:.7;margin-top:8px}
-
-/* Ikon kategori bulat */
-.cat-row{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
-.cat-item{display:flex;flex-direction:column;align-items:center;gap:8px;cursor:pointer}
-.cat-circle{width:64px;height:64px;border-radius:50%;background:#fff;box-shadow:var(--shadow);
-  display:flex;align-items:center;justify-content:center;font-size:24px;color:var(--primary)}
-.cat-item span{font-size:11px;color:var(--text);font-weight:600;text-align:center}
-.cat-item.active .cat-circle{background:var(--primary);color:#fff}
-
-/* Kartu layanan */
-.card{background:var(--card);border-radius:var(--radius-card);box-shadow:var(--shadow);padding:16px}
-.card + .card{margin-top:12px}
-.svc-card{display:flex;gap:14px;align-items:center}
-.svc-thumb{width:70px;height:70px;border-radius:16px;background:linear-gradient(135deg,#E9E3FF,#D5C9FF);
-  display:flex;align-items:center;justify-content:center;font-size:28px;color:var(--primary);flex-shrink:0}
-.svc-body{flex:1;min-width:0}
-.svc-body h4{font-size:15px;font-weight:800}
-.svc-body .meta{font-size:12px;color:var(--muted);margin-top:4px}
-.svc-body .price{font-size:15px;font-weight:800;color:var(--primary);margin-top:6px}
-.rating{display:inline-flex;align-items:center;gap:4px;font-size:12px;font-weight:700;background:#FFF7E6;color:#B45309;padding:4px 8px;border-radius:var(--radius-pill)}
-
-.status-badge{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:700;padding:5px 10px;border-radius:var(--radius-pill)}
-.st-antre{background:#FEF3C7;color:#B45309}
-.st-dicuci{background:#E0F2FE;color:#0369A1}
-.st-selesai{background:#DCFCE7;color:#15803D}
-.pay-lunas{background:#DCFCE7;color:#15803D}
-.pay-belum{background:#FEE2E2;color:#B91C1C}
-
-.stats{display:grid;grid-template-columns:1fr 1fr;gap:12px}
-.stat{background:#fff;border-radius:var(--radius-card);box-shadow:var(--shadow);padding:16px}
-.stat small{font-size:12px;color:var(--muted);font-weight:600}
-.stat strong{display:block;font-size:20px;font-weight:800;margin-top:6px}
-
-.empty{text-align:center;padding:36px 16px;color:var(--muted)}
-.empty .ico{font-size:40px;margin-bottom:8px;color:#C7CCDD}
-.empty p{font-size:14px}
-
-/* Navigasi bawah melayang */
-.bottom-nav{position:fixed;left:12px;right:12px;bottom:calc(12px + env(safe-area-inset-bottom));
-  background:rgba(255,255,255,.85);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
-  border:1px solid rgba(255,255,255,.7);box-shadow:0 10px 30px rgba(27,27,47,.14);border-radius:24px;
-  display:flex;justify-content:space-around;padding:8px 6px;z-index:50}
-.nav-item{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:10.5px;color:var(--muted);font-weight:600;padding:6px 8px;border-radius:14px;min-width:56px}
-.nav-item i{font-size:17px}
-.nav-item.active{color:var(--primary)}
-.nav-item.active i{background:rgba(109,74,255,.12);padding:6px 14px;border-radius:var(--radius-pill)}
-
-/* Tombol aksi melayang untuk kasir */
-.fab{position:fixed;right:20px;bottom:100px;width:56px;height:56px;border-radius:50%;background:var(--accent);
-  color:#fff;font-size:22px;box-shadow:0 10px 24px rgba(255,107,26,.4);z-index:55;display:flex;align-items:center;justify-content:center}
-
-/* Modal bottom sheet */
-.overlay{position:fixed;inset:0;background:rgba(15,15,30,.45);z-index:100;display:flex;align-items:flex-end;justify-content:center;opacity:0;pointer-events:none;transition:opacity .2s}
-.overlay.show{opacity:1;pointer-events:auto}
-.sheet{width:100%;max-width:560px;background:#fff;border-radius:28px 28px 0 0;padding:20px 18px calc(20px + env(safe-area-inset-bottom));
-  max-height:90vh;overflow-y:auto;transform:translateY(40px);transition:transform .25s}
-.overlay.show .sheet{transform:translateY(0)}
-.sheet-head{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
-.sheet-head h3{font-size:17px;font-weight:800}
-.sheet-head .close{width:34px;height:34px;border-radius:50%;background:var(--bg);display:inline-flex;align-items:center;justify-content:center}
-.sheet .field label{color:var(--muted);opacity:1}
-.sheet .input{border:1px solid var(--border)}
-.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
-.chips{display:flex;flex-wrap:wrap;gap:8px;margin-bottom:14px}
-.chip{padding:8px 14px;border-radius:var(--radius-pill);background:var(--bg);font-size:13px;font-weight:600;color:var(--text);border:1px solid transparent}
-.chip.on{background:var(--primary);color:#fff}
-.total-box{background:var(--bg);border-radius:16px;padding:14px;margin:6px 0 14px}
-.total-box .line{display:flex;justify-content:space-between;font-size:13px;color:var(--muted);margin-bottom:6px}
-.total-box .grand{display:flex;justify-content:space-between;font-size:17px;font-weight:800;color:var(--text);border-top:1px dashed #D5D9E6;padding-top:8px;margin-top:6px}
-.list-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 0;border-bottom:1px solid var(--border)}
-.list-row:last-child{border-bottom:none}
-.list-row .info{min-width:0}
-.list-row .info b{font-size:14px;display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.list-row .info small{font-size:12px;color:var(--muted)}
-.actions{display:flex;gap:6px;flex-wrap:wrap;justify-content:flex-end}
-
-/* Toast */
-.toast{position:fixed;left:50%;bottom:110px;transform:translateX(-50%) translateY(20px);background:#1B1B2F;color:#fff;padding:12px 18px;border-radius:14px;
-  font-size:13px;font-weight:600;opacity:0;transition:.25s;z-index:200;max-width:90%;text-align:center;pointer-events:none}
-.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
-.toast.err{background:var(--danger)}
-
-/* Loading */
-.loader{display:flex;justify-content:center;padding:30px}
-.spin{width:30px;height:30px;border:3px solid #E5E0FF;border-top-color:var(--primary);border-radius:50%;animation:sp .8s linear infinite}
-@keyframes sp{to{transform:rotate(360deg)}}
-
-/* ---------- Desktop: sidebar tetap ---------- */
-@media (min-width:900px){
-  .sidebar{display:flex;flex-direction:column;gap:6px;width:250px;background:#fff;border-right:1px solid var(--border);
-    padding:24px 16px;position:fixed;top:0;bottom:0;left:0}
-  .sb-brand{display:flex;align-items:center;gap:10px;font-weight:800;font-size:18px;color:var(--primary);padding:6px 10px 20px}
-  .sb-brand .logo{width:38px;height:38px;border-radius:12px;background:var(--primary);color:#fff;display:flex;align-items:center;justify-content:center}
-  .sb-item{display:flex;align-items:center;gap:12px;padding:12px 14px;border-radius:14px;font-weight:600;color:var(--muted);cursor:pointer}
-  .sb-item i{width:20px;text-align:center}
-  .sb-item.active{background:rgba(109,74,255,.1);color:var(--primary)}
-  .sb-foot{margin-top:auto}
-  .main{margin-left:250px;padding-bottom:40px;max-width:1100px}
-  .bottom-nav{display:none}
-  .fab{bottom:30px;right:30px}
-  .hero{border-radius:0 0 28px 28px;margin:0 0 0 0}
-  .toast{bottom:30px}
-}
-</style>
 </head>
 <body>
 
-<!-- LOGIN -->
-<section id="login-screen">
-  <div class="login-card">
-    <div class="login-brand">
-      <div class="logo"><i class="fa-solid fa-car-side"></i></div>
-      <h1>CuciKu</h1>
-      <p>Masuk untuk mengelola pencucian motor &amp; mobil</p>
+<div id="splash">
+  <div class="splash-logo" id="sp-logo"><i class="fa-solid fa-car-side"></i></div>
+  <div class="splash-name" id="sp-name">CuciKu</div>
+  <div class="splash-sub">Menyiapkan layanan terbaik untuk Anda...</div>
+  <div class="splash-bar"><span></span></div>
+</div>
+
+<header class="lp-nav">
+  <div class="lp-nav-in">
+    <a href="#top" class="brand">
+      <span class="logo" id="nav-logo"><i class="fa-solid fa-car-side"></i></span>
+      <span id="nav-name">CuciKu</span>
+    </a>
+    <nav class="lp-links">
+      <a href="#layanan">Layanan</a>
+      <a href="#promo">Promo</a>
+      <a href="#tentang">Keunggulan</a>
+      <a href="#kontak">Kontak</a>
+    </nav>
+    <div class="lp-actions">
+      <button class="btn btn-ghost btn-sm" data-install><i class="fa-solid fa-mobile-screen"></i> Pasang Aplikasi</button>
+      <a class="btn btn-primary btn-sm" href="app.html"><i class="fa-solid fa-arrow-right-to-bracket"></i> Masuk</a>
     </div>
-    <div id="login-error" class="login-error hidden"></div>
-    <form id="login-form" autocomplete="on">
-      <div class="field">
-        <label for="login-user">Username / Email</label>
-        <input class="input" id="login-user" type="text" placeholder="admin@email.com atau username kasir" required>
-      </div>
-      <div class="field">
-        <label for="login-pass">Password</label>
-        <input class="input" id="login-pass" type="password" placeholder="Masukkan password" required>
-      </div>
-      <button class="btn btn-light" type="submit" id="login-btn">Masuk</button>
-    </form>
-    <div class="login-switch">Akun admin dibuat di Firebase Console. Akun kasir dibuat oleh admin.</div>
+  </div>
+</header>
+
+<section id="top">
+  <div class="hero-slider" id="slider">
+    <div class="slide on">
+      <img alt="" src="icons/icon-512.png" style="object-fit:contain;padding:12%">
+      <div class="slide-text"><h1>Cuci Motor &amp; Mobil Jadi Kinclong</h1><p>Layanan cepat, rapi, dan terpercaya.</p></div>
+    </div>
   </div>
 </section>
 
-<!-- APLIKASI -->
-<div id="app" class="hidden">
-  <aside class="sidebar">
-    <div class="sb-brand"><div class="logo"><i class="fa-solid fa-car-side"></i></div>CuciKu</div>
-    <div class="sb-item active" data-nav="dashboard"><i class="fa-solid fa-house"></i>Beranda</div>
-    <div class="sb-item" data-nav="kasir"><i class="fa-solid fa-cash-register"></i>Kasir</div>
-    <div class="sb-item" data-nav="antrean"><i class="fa-solid fa-list-check"></i>Antrean</div>
-    <div class="sb-item" data-nav="layanan"><i class="fa-solid fa-spray-can-sparkles"></i>Layanan</div>
-    <div class="sb-item" data-nav="pelanggan"><i class="fa-solid fa-users"></i>Pelanggan</div>
-    <div class="sb-item" data-nav="laporan"><i class="fa-solid fa-chart-column"></i>Laporan</div>
-    <div class="sb-item" data-nav="karyawan" data-admin><i class="fa-solid fa-user-gear"></i>Karyawan</div>
-    <div class="sb-item" data-nav="pengaturan" data-admin><i class="fa-solid fa-gear"></i>Pengaturan</div>
-    <div class="sb-foot">
-      <div class="sb-item" id="btn-logout"><i class="fa-solid fa-right-from-bracket"></i>Keluar</div>
-    </div>
-  </aside>
+<div class="promo-strip" id="promo-strip"></div>
 
-  <main class="main">
-    <header class="hero">
-      <div class="hero-top">
-        <div>
-          <small id="hero-date"></small>
-          <div class="hero-title" id="hero-title">Beranda</div>
-        </div>
-        <button class="icon-btn" id="btn-hero-logout" title="Keluar"><i class="fa-solid fa-user"></i></button>
-      </div>
-      <div class="search-row" id="search-row">
-        <label class="search"><i class="fa-solid fa-magnifying-glass"></i>
-          <input id="global-search" type="search" placeholder="Cari plat nomor atau pelanggan">
-        </label>
-        <button class="filter-btn" id="btn-filter" title="Filter"><i class="fa-solid fa-sliders"></i></button>
-      </div>
-    </header>
-
-    <div class="content" id="view"></div>
-  </main>
-
-  <button class="fab" id="fab" title="Transaksi baru"><i class="fa-solid fa-plus"></i></button>
-
-  <nav class="bottom-nav" id="bottom-nav">
-    <div class="nav-item active" data-nav="dashboard"><i class="fa-solid fa-house"></i>Beranda</div>
-    <div class="nav-item" data-nav="kasir"><i class="fa-solid fa-cash-register"></i>Kasir</div>
-    <div class="nav-item" data-nav="antrean"><i class="fa-solid fa-list-check"></i>Antrean</div>
-    <div class="nav-item" data-nav="layanan"><i class="fa-solid fa-spray-can-sparkles"></i>Layanan</div>
-    <div class="nav-item" data-nav="pelanggan"><i class="fa-solid fa-users"></i>Pelanggan</div>
-  </nav>
-</div>
-
-<!-- MODAL GENERIK -->
-<div class="overlay" id="modal">
-  <div class="sheet">
-    <div class="sheet-head">
-      <h3 id="modal-title">Judul</h3>
-      <button class="close" id="modal-close"><i class="fa-solid fa-xmark"></i></button>
-    </div>
-    <div id="modal-body"></div>
+<section class="lp-section" id="layanan">
+  <h2>Pilih Layanan Anda</h2>
+  <p class="sub">Harga transparan untuk motor dan mobil. Tanpa biaya tersembunyi.</p>
+  <div class="price-grid" id="price-grid">
+    <div class="skel" style="height:280px;border-radius:24px"></div>
+    <div class="skel" style="height:280px;border-radius:24px"></div>
+    <div class="skel" style="height:280px;border-radius:24px"></div>
   </div>
-</div>
+</section>
 
+<section class="lp-section" id="tentang" style="padding-top:20px">
+  <h2>Kenapa Memilih Kami</h2>
+  <p class="sub">Kami menjaga kualitas setiap cucian dengan proses yang konsisten.</p>
+  <div class="feat-grid">
+    <div class="feat"><i class="fa-solid fa-bolt"></i><h4>Cepat</h4><p>Antrean terpantau, jadi Anda tahu kapan kendaraan siap diambil.</p></div>
+    <div class="feat"><i class="fa-solid fa-gem"></i><h4>Hasil Kinclong</h4><p>Pencucian menyeluruh dengan perawatan bodi dan interior yang rapi.</p></div>
+    <div class="feat"><i class="fa-solid fa-tags"></i><h4>Promo Berkala</h4><p>Gunakan kode promo untuk diskon langsung di setiap transaksi.</p></div>
+    <div class="feat"><i class="fa-solid fa-shield-halved"></i><h4>Terpercaya</h4><p>Riwayat cuci setiap kendaraan tersimpan dengan rapi.</p></div>
+  </div>
+</section>
+
+<section class="cta">
+  <div class="cta-box">
+    <h2>Siap bikin kendaraan Anda kinclong?</h2>
+    <p>Datang langsung ke lokasi kami, atau hubungi kami lewat WhatsApp.</p>
+    <div class="row">
+      <a class="btn btn-light" id="cta-wa" href="#" target="_blank" rel="noopener"><i class="fa-brands fa-whatsapp"></i> Hubungi via WhatsApp</a>
+      <button class="btn btn-ghost" data-install style="background:rgba(255,255,255,.16);color:#fff;border-color:rgba(255,255,255,.3)"><i class="fa-solid fa-mobile-screen"></i> Pasang Aplikasi</button>
+    </div>
+  </div>
+</section>
+
+<footer class="lp-foot" id="kontak">
+  <div class="lp-foot-in">
+    <div>
+      <div class="brand" style="margin-bottom:10px"><span class="logo" id="foot-logo"><i class="fa-solid fa-car-side"></i></span><span id="foot-name">CuciKu</span></div>
+      <p id="foot-tagline">Cuci motor dan mobil jadi kinclong.</p>
+    </div>
+    <div>
+      <h5>Kontak</h5>
+      <p id="foot-alamat">-</p>
+      <p id="foot-telp">-</p>
+    </div>
+    <div>
+      <h5>Jam Buka</h5>
+      <p id="foot-jam">-</p>
+      <p style="margin-top:12px"><a href="app.html" style="color:var(--p);font-weight:700">Login Admin / Kasir &rarr;</a></p>
+    </div>
+  </div>
+  <div class="lp-foot-bottom">&copy; <span id="foot-year"></span> <span id="foot-name2">CuciKu</span>. Hak cipta dilindungi.</div>
+</footer>
+
+<a class="wa-fab hidden" id="wa-fab" href="#" target="_blank" rel="noopener" aria-label="WhatsApp"><i class="fa-brands fa-whatsapp"></i></a>
 <div class="toast" id="toast"></div>
 
-<script type="module">
-// ================= KONFIGURASI =================
-const IS_PREVIEW = false; // Ubah menjadi false SAAT DEPLOY agar terhubung ke Firebase tanpa data dummy
-const firebaseConfig = {
- apiKey: "AIzaSyCJUJcdVrGmNAe3YZ3uZIUjBw9sstXjzXo",
-  authDomain: "cuciku-7a4f9.firebaseapp.com",
-  projectId: "cuciku-7a4f9",
-  storageBucket: "cuciku-7a4f9.firebasestorage.app",
-  messagingSenderId: "1089102114959",
-  appId: "1:1089102114959:web:d21739ed2909b915a980fa"
-};
-const NAMA_USAHA_DEFAULT = "CuciKu";
-
-// ================= INISIALISASI FIREBASE =================
-let auth = null, fdb = null;
-if (!IS_PREVIEW) {
-  firebase.initializeApp(firebaseConfig);
-  auth = firebase.auth();
-  fdb = firebase.firestore();
-}
-
-// ================= LAPISAN DATA =================
-// Mode preview: data disimpan di memori. Mode produksi: langsung ke Firestore.
-const store = { karyawan: {}, layanan: {}, addon: {}, pelanggan: {}, transaksi: {}, pengaturan: {} };
-
-function seedPreview() {
-  store.layanan.l1 = { nama: 'Cuci Motor Standar', jenis: 'motor', harga: 20000, durasi_menit: 30, aktif: true, ts: 1 };
-  store.layanan.l2 = { nama: 'Cuci Mobil Standar', jenis: 'mobil', harga: 50000, durasi_menit: 60, aktif: true, ts: 2 };
-  store.addon.a1 = { nama: 'Semir Ban', harga: 10000, aktif: true, ts: 1 };
-  store.karyawan.k1 = { username: 'kasir', nama: 'Kasir Demo', aktif: true, ts: 1 };
-}
-if (IS_PREVIEW) seedPreview();
-
-function uid() { return Date.now().toString(36) + Math.random().toString(36).slice(2, 7); }
-
-async function dbList(col, limit = 0) {
-  if (IS_PREVIEW) {
-    let arr = Object.entries(store[col]).map(([id, v]) => ({ id, ...v }));
-    arr.sort((a, b) => (b.ts || 0) - (a.ts || 0));
-    return limit ? arr.slice(0, limit) : arr;
-  }
-  let q = fdb.collection(col);
-  if (col === 'transaksi') q = q.orderBy('ts', 'desc').limit(limit || 500);
-  const snap = await q.get();
-  return snap.docs.map(d => ({ id: d.id, ...d.data() }));
-}
-
-async function dbSave(col, data, id) {
-  const payload = { ...data };
-  delete payload.id;
-  if (IS_PREVIEW) {
-    const nid = id || uid();
-    store[col][nid] = { ...(store[col][nid] || {}), ...payload, ts: payload.ts ?? store[col][nid]?.ts ?? Date.now() };
-    return nid;
-  }
-  if (id) { await fdb.collection(col).doc(id).set(payload, { merge: true }); return id; }
-  const ref = await fdb.collection(col).add({ ...payload, ts: payload.ts ?? Date.now() });
-  return ref.id;
-}
-
-async function dbDelete(col, id) {
-  if (IS_PREVIEW) { delete store[col][id]; return; }
-  await fdb.collection(col).doc(id).delete();
-}
-
-async function dbGetSettings() {
-  const def = { nama_usaha: NAMA_USAHA_DEFAULT, alamat: '', jam_buka: '08:00 - 17:00' };
-  if (IS_PREVIEW) return { ...def, ...(store.pengaturan.usaha || {}) };
-  const d = await fdb.collection('pengaturan').doc('usaha').get();
-  return { ...def, ...(d.exists ? d.data() : {}) };
-}
-
-async function dbSaveSettings(data) {
-  if (IS_PREVIEW) { store.pengaturan.usaha = { ...(store.pengaturan.usaha || {}), ...data }; return; }
-  await fdb.collection('pengaturan').doc('usaha').set(data, { merge: true });
-}
-
-// ================= HELPER =================
-const rupiah = (n) => 'Rp ' + Number(n || 0).toLocaleString('id-ID');
-const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-const $ = (sel) => document.querySelector(sel);
-const fmtTgl = (ts) => new Date(ts).toLocaleString('id-ID', { dateStyle: 'medium', timeStyle: 'short' });
-const fmtHari = (ts) => new Date(ts).toLocaleDateString('id-ID', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric' });
-const isToday = (ts) => new Date(ts).toDateString() === new Date().toDateString();
-
-function toast(msg, err = false) {
-  const t = $('#toast');
-  t.textContent = msg;
-  t.className = 'toast show' + (err ? ' err' : '');
-  clearTimeout(toast._t);
-  toast._t = setTimeout(() => t.classList.remove('show'), 2600);
-}
-
-async function sha256(text) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(text));
-  return [...new Uint8Array(buf)].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-function randomSalt() {
-  const a = new Uint8Array(12);
-  crypto.getRandomValues(a);
-  return [...a].map((b) => b.toString(16).padStart(2, '0')).join('');
-}
-
-// ================= AUTENTIKASI =================
-// Admin: Firebase Authentication (email & password). Harus ada dokumen admin/{uid}.
-// Kasir: username & password dicocokkan dengan koleksi karyawan (bukan Firebase Auth).
-async function loginAdmin(email, pass) {
-  if (IS_PREVIEW) {
-    if (email === 'admin@demo.com' && pass === 'admin123') return { role: 'admin', nama: 'Admin Demo' };
-    throw new Error('Email atau password salah');
-  }
-  const cred = await auth.signInWithEmailAndPassword(email, pass);
-  const adm = await fdb.collection('admin').doc(cred.user.uid).get();
-  if (!adm.exists) { await auth.signOut(); throw new Error('Akun ini belum terdaftar sebagai admin'); }
-  return { role: 'admin', nama: adm.data().nama || email };
-}
-
-async function loginKasir(username, pass) {
-  if (IS_PREVIEW) {
-    if (username === 'kasir' && pass === 'kasir123') return { role: 'kasir', nama: 'Kasir Demo' };
-    throw new Error('Username atau password salah');
-  }
-  const snap = await fdb.collection('karyawan').where('username', '==', username).where('aktif', '==', true).limit(1).get();
-  if (snap.empty) throw new Error('Username atau password salah');
-  const k = snap.docs[0].data();
-  const hash = await sha256(k.salt + pass);
-  if (hash !== k.passHash) throw new Error('Username atau password salah');
-  // Sesi anonim agar aturan Firestore mengizinkan kasir membaca & menulis transaksi
-  await auth.signInAnonymously();
-  return { role: 'kasir', nama: k.nama, karyawanId: snap.docs[0].id };
-}
-
-async function logout() {
-  if (!IS_PREVIEW && auth.currentUser) await auth.signOut();
-  session = null;
-  $('#app').classList.add('hidden');
-  $('#login-screen').classList.remove('hidden');
-}
-
-// ================= STATE & ROUTER =================
-let session = null;
-let current = 'dashboard';
-let searchQ = '';
-let kategori = 'semua'; // filter jenis kendaraan: semua | motor | mobil
-const ADMIN_ONLY = ['karyawan', 'pengaturan'];
-const TITLES = {
-  dashboard: 'Beranda', kasir: 'Kasir', antrean: 'Antrean', layanan: 'Layanan & Harga',
-  pelanggan: 'Pelanggan', laporan: 'Laporan', karyawan: 'Karyawan', pengaturan: 'Pengaturan'
-};
-const SEARCHABLE = ['dashboard', 'kasir', 'antrean', 'layanan', 'pelanggan'];
-
-function go(page) {
-  if (ADMIN_ONLY.includes(page) && session?.role !== 'admin') { toast('Menu ini khusus admin', true); return; }
-  current = page;
-  document.querySelectorAll('[data-nav]').forEach((el) => el.classList.toggle('active', el.dataset.nav === page));
-  $('#hero-title').textContent = TITLES[page];
-  $('#search-row').classList.toggle('hidden', !SEARCHABLE.includes(page));
-  window.scrollTo({ top: 0, behavior: 'smooth' });
-  render();
-}
-
-const VIEWS = {};
-async function render() {
-  $('#view').innerHTML = '<div class="loader"><div class="spin"></div></div>';
-  try {
-    await VIEWS[current]();
-  } catch (e) {
-    console.error(e);
-    $('#view').innerHTML = `<div class="empty"><div class="ico"><i class="fa-solid fa-triangle-exclamation"></i></div><p>Gagal memuat data: ${esc(e.message)}</p></div>`;
-  }
-}
-
-function matchQ(...fields) {
-  if (!searchQ) return true;
-  const q = searchQ.toLowerCase();
-  return fields.some((f) => String(f || '').toLowerCase().includes(q));
-}
-
-const STATUS_LABEL = { antre: 'Antre', dicuci: 'Sedang Dicuci', selesai: 'Selesai' };
-const statusBadge = (s) => `<span class="status-badge st-${s}">${STATUS_LABEL[s] || s}</span>`;
-const payBadge = (p) => `<span class="status-badge ${p === 'lunas' ? 'pay-lunas' : 'pay-belum'}">${p === 'lunas' ? 'Lunas' : 'Belum Bayar'}</span>`;
-
-// ================= BERANDA =================
-VIEWS.dashboard = async () => {
-  const [tx, layanan] = await Promise.all([dbList('transaksi', 300), dbList('layanan')]);
-  const hari = tx.filter((t) => isToday(t.ts));
-  const omzet = hari.filter((t) => t.status_bayar === 'lunas').reduce((a, t) => a + (t.total || 0), 0);
-  const aktif = tx.filter((t) => t.status_cuci !== 'selesai').length;
-  const populer = layanan.filter((l) => l.aktif).slice(0, 4);
-  const terbaru = tx.slice(0, 5);
-
-  $('#view').innerHTML = `
-    ${IS_PREVIEW ? `<div class="card" style="margin-bottom:12px;background:#FFF7E6;color:#92400E;font-size:13px"><b>Mode Preview</b> &middot; data sementara di memori. Login demo: admin@demo.com / admin123 (admin), kasir / kasir123 (kasir)</div>` : ''}
-    <div class="promo">
-      <span class="tag">Hari ini</span>
-      <h4>${hari.length} kendaraan dilayani</h4>
-      <div class="big" style="margin-top:6px">${rupiah(omzet)}</div>
-      <div class="sub">Pendapatan lunas hari ini &middot; ${aktif} antrean aktif</div>
-      <button class="btn" data-go="kasir">Transaksi Baru</button>
-    </div>
-
-    <div class="section-head"><h3>Menu Cepat</h3></div>
-    <div class="cat-row">
-      <div class="cat-item" data-cat-go="motor"><div class="cat-circle"><i class="fa-solid fa-motorcycle"></i></div><span>Motor</span></div>
-      <div class="cat-item" data-cat-go="mobil"><div class="cat-circle"><i class="fa-solid fa-car"></i></div><span>Mobil</span></div>
-      <div class="cat-item" data-go="antrean"><div class="cat-circle"><i class="fa-solid fa-list-check"></i></div><span>Antrean</span></div>
-      <div class="cat-item" data-go="laporan"><div class="cat-circle"><i class="fa-solid fa-chart-column"></i></div><span>Laporan</span></div>
-    </div>
-
-    <div class="section-head"><h3>Layanan Populer</h3><a data-go="layanan">Lihat semua</a></div>
-    ${populer.length ? populer.map((l) => `
-      <div class="card svc-card" style="margin-bottom:12px">
-        <div class="svc-thumb"><i class="fa-solid ${l.jenis === 'motor' ? 'fa-motorcycle' : 'fa-car'}"></i></div>
-        <div class="svc-body">
-          <h4>${esc(l.nama)}</h4>
-          <div class="meta">${l.jenis === 'motor' ? 'Motor' : 'Mobil'} &middot; ${l.durasi_menit || 0} menit</div>
-          <div class="price">${rupiah(l.harga)}</div>
-        </div>
-        <button class="btn btn-primary btn-sm" data-pilih="${l.id}">Pilih</button>
-      </div>`).join('') : `<div class="empty"><p>Belum ada layanan aktif. Tambahkan di menu Layanan.</p></div>`}
-
-    <div class="section-head"><h3>Transaksi Terbaru</h3><a data-go="antrean">Semua</a></div>
-    <div class="card">
-      ${terbaru.length ? terbaru.map((t) => `
-        <div class="list-row">
-          <div class="info"><b>${esc(t.plat_nomor)} &middot; ${esc(t.layanan_nama)}</b><small>${fmtTgl(t.ts)}</small></div>
-          <div class="actions">${statusBadge(t.status_cuci)}</div>
-        </div>`).join('') : `<div class="empty"><div class="ico"><i class="fa-solid fa-receipt"></i></div><p>Belum ada transaksi.</p></div>`}
-    </div>`;
-};
-
-// ================= KASIR =================
-VIEWS.kasir = async () => {
-  const layanan = (await dbList('layanan')).filter((l) => l.aktif && matchQ(l.nama));
-  const list = layanan.filter((l) => kategori === 'semua' || l.jenis === kategori);
-  $('#view').innerHTML = `
-    <div class="chips" style="margin-top:4px">
-      ${['semua', 'motor', 'mobil'].map((k) => `<button class="chip ${kategori === k ? 'on' : ''}" data-kat="${k}">${k === 'semua' ? 'Semua' : k === 'motor' ? 'Motor' : 'Mobil'}</button>`).join('')}
-    </div>
-    <div class="section-head" style="margin-top:6px"><h3>Pilih Layanan</h3></div>
-    ${list.length ? list.map((l) => `
-      <div class="card svc-card" style="margin-bottom:12px">
-        <div class="svc-thumb"><i class="fa-solid ${l.jenis === 'motor' ? 'fa-motorcycle' : 'fa-car'}"></i></div>
-        <div class="svc-body">
-          <h4>${esc(l.nama)}</h4>
-          <div class="meta">Estimasi ${l.durasi_menit || 0} menit</div>
-          <div class="price">${rupiah(l.harga)}</div>
-        </div>
-        <button class="btn btn-accent btn-sm" data-pilih="${l.id}">Pilih</button>
-      </div>`).join('') : `<div class="empty"><div class="ico"><i class="fa-solid fa-spray-can-sparkles"></i></div><p>Belum ada layanan untuk kategori ini.</p></div>`}`;
-};
-
-// ================= MODAL =================
-function openModal(title, html) {
-  $('#modal-title').textContent = title;
-  $('#modal-body').innerHTML = html;
-  $('#modal').classList.add('show');
-}
-function closeModal() { $('#modal').classList.remove('show'); }
-
-// ================= TRANSAKSI BARU =================
-async function openTransaksi(layananId = null) {
-  const [layanan, addon] = await Promise.all([dbList('layanan'), dbList('addon')]);
-  const aktif = layanan.filter((l) => l.aktif);
-  if (!aktif.length) { toast('Tambahkan layanan dulu di menu Layanan', true); return; }
-  const pilih = aktif.find((l) => l.id === layananId) || aktif[0];
-
-  openModal('Transaksi Baru', `
-    <form id="form-tx">
-      <div class="field"><label>Jenis Kendaraan</label>
-        <div class="chips" id="tx-jenis">
-          <button type="button" class="chip ${pilih.jenis === 'motor' ? 'on' : ''}" data-jenis="motor">Motor</button>
-          <button type="button" class="chip ${pilih.jenis === 'mobil' ? 'on' : ''}" data-jenis="mobil">Mobil</button>
-        </div>
-      </div>
-      <div class="field"><label>Paket Layanan</label>
-        <select class="input" id="tx-layanan" name="layanan"></select>
-      </div>
-      <div class="row2">
-        <div class="field"><label>Plat Nomor</label><input class="input" name="plat" required placeholder="DR 1234 AB"></div>
-        <div class="field"><label>No. HP (opsional)</label><input class="input" name="hp" placeholder="08xx"></div>
-      </div>
-      <div class="field"><label>Nama Pelanggan (opsional)</label><input class="input" name="nama" placeholder="Nama"></div>
-      <div class="field"><label>Layanan Tambahan</label>
-        <div class="chips" id="tx-addon">
-          ${addon.filter((a) => a.aktif).map((a) => `<button type="button" class="chip" data-addon="${a.id}">${esc(a.nama)} +${rupiah(a.harga)}</button>`).join('') || '<small style="color:var(--muted)">Belum ada add-on</small>'}
-        </div>
-      </div>
-      <div class="field"><label>Status Pembayaran</label>
-        <select class="input" name="bayar"><option value="belum">Belum Bayar</option><option value="lunas">Lunas</option></select>
-      </div>
-      <div class="total-box">
-        <div class="line"><span>Paket</span><span id="tx-harga-paket"></span></div>
-        <div class="line"><span>Tambahan</span><span id="tx-harga-addon">Rp 0</span></div>
-        <div class="grand"><span>Total</span><span id="tx-total"></span></div>
-      </div>
-      <button class="btn btn-primary" type="submit">Simpan Transaksi</button>
-    </form>`);
-
-  const state = { jenis: pilih.jenis, layananId: pilih.id, addon: new Set() };
-  const paketSel = $('#tx-layanan');
-
-  const renderPaket = () => {
-    const list = aktif.filter((l) => l.jenis === state.jenis);
-    paketSel.innerHTML = list.map((l) => `<option value="${l.id}" ${l.id === state.layananId ? 'selected' : ''}>${esc(l.nama)} (${rupiah(l.harga)})</option>`).join('');
-    if (!list.some((l) => l.id === state.layananId)) { state.layananId = list[0]?.id || null; paketSel.value = state.layananId || ''; }
-    hitung();
-  };
-
-  const hitung = () => {
-    const paket = aktif.find((l) => l.id === state.layananId);
-    const hargaPaket = paket ? paket.harga : 0;
-    const hargaAddon = addon.filter((a) => state.addon.has(a.id)).reduce((s, a) => s + (a.harga || 0), 0);
-    $('#tx-harga-paket').textContent = rupiah(hargaPaket);
-    $('#tx-harga-addon').textContent = rupiah(hargaAddon);
-    $('#tx-total').textContent = rupiah(hargaPaket + hargaAddon);
-  };
-
-  $('#tx-jenis').onclick = (e) => {
-    const b = e.target.closest('[data-jenis]'); if (!b) return;
-    state.jenis = b.dataset.jenis;
-    document.querySelectorAll('#tx-jenis .chip').forEach((c) => c.classList.toggle('on', c === b));
-    renderPaket();
-  };
-  paketSel.onchange = () => { state.layananId = paketSel.value; hitung(); };
-  $('#tx-addon').onclick = (e) => {
-    const b = e.target.closest('[data-addon]'); if (!b) return;
-    const id = b.dataset.addon;
-    state.addon.has(id) ? state.addon.delete(id) : state.addon.add(id);
-    b.classList.toggle('on');
-    hitung();
-  };
-
-  $('#form-tx').onsubmit = async (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    const plat = String(f.get('plat') || '').trim().toUpperCase();
-    if (!plat) return toast('Plat nomor wajib diisi', true);
-    const paket = aktif.find((l) => l.id === state.layananId);
-    if (!paket) return toast('Pilih paket layanan', true);
-    const addonDipilih = addon.filter((a) => state.addon.has(a.id)).map((a) => ({ nama: a.nama, harga: a.harga || 0 }));
-    const total = (paket.harga || 0) + addonDipilih.reduce((s, a) => s + a.harga, 0);
-
-    // Upsert pelanggan berdasarkan plat nomor
-    const pelanggan = await dbList('pelanggan');
-    const existing = pelanggan.find((p) => p.plat_nomor === plat);
-    const pelangganId = await dbSave('pelanggan', {
-      plat_nomor: plat,
-      nama: String(f.get('nama') || existing?.nama || '').trim(),
-      no_hp: String(f.get('hp') || existing?.no_hp || '').trim(),
-      jenis_kendaraan: state.jenis
-    }, existing?.id);
-
-    await dbSave('transaksi', {
-      jenis_kendaraan: state.jenis,
-      plat_nomor: plat,
-      pelanggan_id: pelangganId,
-      pelanggan_nama: String(f.get('nama') || existing?.nama || '-').trim(),
-      layanan_id: paket.id,
-      layanan_nama: paket.nama,
-      harga: paket.harga || 0,
-      addon: addonDipilih,
-      total,
-      status_cuci: 'antre',
-      status_bayar: f.get('bayar') === 'lunas' ? 'lunas' : 'belum',
-      kasir_nama: session?.nama || '-',
-      ts: Date.now()
-    });
-    closeModal();
-    toast('Transaksi tersimpan');
-    if (current !== 'antrean') go('antrean'); else render();
-  };
-
-  renderPaket();
-}
-
-// ================= ANTREAN =================
-let antreanFilter = 'aktif';
-VIEWS.antrean = async () => {
-  const tx = (await dbList('transaksi', 300)).filter((t) => matchQ(t.plat_nomor, t.pelanggan_nama, t.layanan_nama));
-  const list = tx.filter((t) => {
-    if (antreanFilter === 'aktif') return t.status_cuci !== 'selesai';
-    if (antreanFilter === 'selesai') return t.status_cuci === 'selesai';
-    return true;
-  });
-  $('#view').innerHTML = `
-    <div class="chips" style="margin-top:4px">
-      ${[['aktif', 'Aktif'], ['semua', 'Semua'], ['selesai', 'Selesai']].map(([k, l]) => `<button class="chip ${antreanFilter === k ? 'on' : ''}" data-filter="${k}">${l}</button>`).join('')}
-    </div>
-    ${list.length ? list.map((t) => `
-      <div class="card" style="margin-bottom:12px">
-        <div class="list-row" style="border:none;padding:0">
-          <div class="info"><b>${esc(t.plat_nomor)} &middot; ${esc(t.layanan_nama)}</b><small>${esc(t.pelanggan_nama)} &middot; ${fmtTgl(t.ts)}</small></div>
-          <div class="actions">${statusBadge(t.status_cuci)} ${payBadge(t.status_bayar)}</div>
-        </div>
-        <div class="list-row" style="padding:10px 0 0;border:none;margin-top:10px;justify-content:space-between">
-          <b style="font-size:15px;color:var(--primary)">${rupiah(t.total)}</b>
-          <div class="actions">
-            ${t.status_cuci === 'antre' ? `<button class="btn btn-primary btn-sm" data-cuci="${t.id}" data-to="dicuci">Mulai Cuci</button>` : ''}
-            ${t.status_cuci === 'dicuci' ? `<button class="btn btn-primary btn-sm" data-cuci="${t.id}" data-to="selesai">Selesai</button>` : ''}
-            ${t.status_bayar !== 'lunas' ? `<button class="btn btn-ghost btn-sm" data-bayar="${t.id}">Tandai Lunas</button>` : ''}
-            ${session?.role === 'admin' ? `<button class="btn btn-danger btn-sm" data-hapus-tx="${t.id}"><i class="fa-solid fa-trash"></i></button>` : ''}
-          </div>
-        </div>
-      </div>`).join('') : `<div class="empty"><div class="ico"><i class="fa-solid fa-list-check"></i></div><p>Tidak ada antrean.</p></div>`}`;
-};
-
-async function ubahStatusCuci(id, to) {
-  await dbSave('transaksi', { status_cuci: to }, id);
-  toast(to === 'selesai' ? 'Cucian selesai' : 'Status diperbarui');
-  render();
-}
-async function tandaiLunas(id) {
-  await dbSave('transaksi', { status_bayar: 'lunas' }, id);
-  toast('Pembayaran dicatat lunas');
-  render();
-}
-async function hapusTransaksi(id) {
-  if (!confirm('Hapus transaksi ini?')) return;
-  await dbDelete('transaksi', id);
-  toast('Transaksi dihapus');
-  render();
-}
-
-// ================= LAYANAN & HARGA =================
-VIEWS.layanan = async () => {
-  const [layanan, addon] = await Promise.all([dbList('layanan'), dbList('addon')]);
-  const admin = session?.role === 'admin';
-  const list = layanan.filter((l) => matchQ(l.nama));
-  $('#view').innerHTML = `
-    ${admin ? `<button class="btn btn-primary" style="margin:4px 0 12px" data-layanan-new><i class="fa-solid fa-plus"></i> Tambah Layanan</button>` : ''}
-    ${list.length ? list.map((l) => `
-      <div class="card svc-card" style="margin-bottom:12px">
-        <div class="svc-thumb"><i class="fa-solid ${l.jenis === 'motor' ? 'fa-motorcycle' : 'fa-car'}"></i></div>
-        <div class="svc-body">
-          <h4>${esc(l.nama)}</h4>
-          <div class="meta">${l.jenis === 'motor' ? 'Motor' : 'Mobil'} &middot; ${l.durasi_menit || 0} menit ${l.aktif ? '' : '&middot; <b style="color:var(--danger)">Nonaktif</b>'}</div>
-          <div class="price">${rupiah(l.harga)}</div>
-        </div>
-        ${admin ? `<div class="actions" style="flex-direction:column"><button class="btn btn-ghost btn-sm" data-layanan-edit="${l.id}"><i class="fa-solid fa-pen"></i></button><button class="btn btn-danger btn-sm" data-layanan-del="${l.id}"><i class="fa-solid fa-trash"></i></button></div>` : ''}
-      </div>`).join('') : `<div class="empty"><div class="ico"><i class="fa-solid fa-spray-can-sparkles"></i></div><p>Belum ada layanan.</p></div>`}
-
-    <div class="section-head"><h3>Layanan Tambahan (Add-on)</h3></div>
-    <div class="card">
-      ${addon.length ? addon.map((a) => `
-        <div class="list-row">
-          <div class="info"><b>${esc(a.nama)}</b><small>${rupiah(a.harga)} ${a.aktif ? '' : '&middot; Nonaktif'}</small></div>
-          ${admin ? `<div class="actions"><button class="btn btn-ghost btn-sm" data-addon-edit="${a.id}"><i class="fa-solid fa-pen"></i></button><button class="btn btn-danger btn-sm" data-addon-del="${a.id}"><i class="fa-solid fa-trash"></i></button></div>` : ''}
-        </div>`).join('') : `<div class="empty"><p>Belum ada add-on.</p></div>`}
-      ${admin ? `<button class="btn btn-light" style="margin-top:12px;color:var(--primary);background:var(--bg)" data-addon-new>+ Tambah Add-on</button>` : ''}
-    </div>`;
-};
-
-function formLayanan(l = {}) {
-  openModal(l.id ? 'Ubah Layanan' : 'Tambah Layanan', `
-    <form id="form-layanan">
-      <div class="field"><label>Nama Paket</label><input class="input" name="nama" required value="${esc(l.nama || '')}" placeholder="Cuci Motor Premium"></div>
-      <div class="row2">
-        <div class="field"><label>Jenis</label>
-          <select class="input" name="jenis">
-            <option value="motor" ${l.jenis === 'motor' ? 'selected' : ''}>Motor</option>
-            <option value="mobil" ${l.jenis === 'mobil' ? 'selected' : ''}>Mobil</option>
-          </select></div>
-        <div class="field"><label>Harga (Rp)</label><input class="input" type="number" min="0" name="harga" required value="${l.harga ?? ''}"></div>
-      </div>
-      <div class="row2">
-        <div class="field"><label>Estimasi (menit)</label><input class="input" type="number" min="0" name="durasi_menit" value="${l.durasi_menit ?? 30}"></div>
-        <div class="field"><label>Status</label>
-          <select class="input" name="aktif"><option value="true" ${l.aktif !== false ? 'selected' : ''}>Aktif</option><option value="false" ${l.aktif === false ? 'selected' : ''}>Nonaktif</option></select></div>
-      </div>
-      <button class="btn btn-primary" type="submit">Simpan</button>
-    </form>`);
-  $('#form-layanan').onsubmit = async (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    await dbSave('layanan', {
-      nama: String(f.get('nama')).trim(),
-      jenis: f.get('jenis'),
-      harga: Number(f.get('harga')) || 0,
-      durasi_menit: Number(f.get('durasi_menit')) || 0,
-      aktif: f.get('aktif') === 'true'
-    }, l.id);
-    closeModal(); toast('Layanan disimpan'); render();
-  };
-}
-
-function formAddon(a = {}) {
-  openModal(a.id ? 'Ubah Add-on' : 'Tambah Add-on', `
-    <form id="form-addon">
-      <div class="field"><label>Nama</label><input class="input" name="nama" required value="${esc(a.nama || '')}" placeholder="Semir Ban"></div>
-      <div class="field"><label>Harga (Rp)</label><input class="input" type="number" min="0" name="harga" required value="${a.harga ?? ''}"></div>
-      <button class="btn btn-primary" type="submit">Simpan</button>
-    </form>`);
-  $('#form-addon').onsubmit = async (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    await dbSave('addon', { nama: String(f.get('nama')).trim(), harga: Number(f.get('harga')) || 0, aktif: true }, a.id);
-    closeModal(); toast('Add-on disimpan'); render();
-  };
-}
-
-async function hapusKoleksi(col, id, label) {
-  if (!confirm(`Hapus ${label} ini?`)) return;
-  await dbDelete(col, id);
-  toast(`${label} dihapus`); render();
-}
-
-// ================= PELANGGAN =================
-VIEWS.pelanggan = async () => {
-  const list = (await dbList('pelanggan')).filter((p) => matchQ(p.plat_nomor, p.nama, p.no_hp));
-  const tx = await dbList('transaksi', 500);
-  $('#view').innerHTML = `
-    <div class="section-head" style="margin-top:4px"><h3>${list.length} pelanggan</h3></div>
-    <div class="card">
-      ${list.length ? list.map((p) => {
-        const riwayat = tx.filter((t) => t.pelanggan_id === p.id);
-        const total = riwayat.reduce((s, t) => s + (t.total || 0), 0);
-        return `
-        <div class="list-row">
-          <div class="info"><b>${esc(p.plat_nomor)} &middot; ${esc(p.nama || 'Tanpa nama')}</b>
-            <small>${p.no_hp ? esc(p.no_hp) + ' &middot; ' : ''}${riwayat.length}x cuci &middot; ${rupiah(total)}</small></div>
-          ${session?.role === 'admin' ? `<div class="actions"><button class="btn btn-danger btn-sm" data-pelanggan-del="${p.id}"><i class="fa-solid fa-trash"></i></button></div>` : ''}
-        </div>`;
-      }).join('') : `<div class="empty"><div class="ico"><i class="fa-solid fa-users"></i></div><p>Belum ada pelanggan. Pelanggan tersimpan otomatis saat transaksi dibuat.</p></div>`}
-    </div>`;
-};
-
-// ================= LAPORAN =================
-let laporanRange = 'hari';
-VIEWS.laporan = async () => {
-  const tx = await dbList('transaksi', 500);
-  const now = new Date();
-  const mulai = {
-    hari: new Date(now.getFullYear(), now.getMonth(), now.getDate()).getTime(),
-    minggu: now.getTime() - 7 * 86400000,
-    bulan: new Date(now.getFullYear(), now.getMonth(), 1).getTime()
-  }[laporanRange];
-  const data = tx.filter((t) => t.ts >= mulai);
-  const lunas = data.filter((t) => t.status_bayar === 'lunas');
-  const omzet = lunas.reduce((s, t) => s + (t.total || 0), 0);
-  const perLayanan = {};
-  data.forEach((t) => {
-    const k = t.layanan_nama || '-';
-    perLayanan[k] = perLayanan[k] || { jumlah: 0, total: 0 };
-    perLayanan[k].jumlah++;
-    perLayanan[k].total += t.total || 0;
-  });
-  const ranking = Object.entries(perLayanan).sort((a, b) => b[1].total - a[1].total);
-
-  $('#view').innerHTML = `
-    <div class="chips" style="margin-top:4px">
-      ${[['hari', 'Hari Ini'], ['minggu', '7 Hari'], ['bulan', 'Bulan Ini']].map(([k, l]) => `<button class="chip ${laporanRange === k ? 'on' : ''}" data-range="${k}">${l}</button>`).join('')}
-    </div>
-    <div class="stats" style="margin-bottom:12px">
-      <div class="stat"><small>Kendaraan</small><strong>${data.length}</strong></div>
-      <div class="stat"><small>Pendapatan Lunas</small><strong style="color:var(--primary)">${rupiah(omzet)}</strong></div>
-      <div class="stat"><small>Belum Lunas</small><strong>${data.length - lunas.length}</strong></div>
-      <div class="stat"><small>Rata-rata / Transaksi</small><strong>${rupiah(lunas.length ? Math.round(omzet / lunas.length) : 0)}</strong></div>
-    </div>
-    <div class="section-head"><h3>Per Layanan</h3></div>
-    <div class="card">
-      ${ranking.length ? ranking.map(([nama, v]) => `
-        <div class="list-row"><div class="info"><b>${esc(nama)}</b><small>${v.jumlah} kendaraan</small></div><b style="color:var(--primary)">${rupiah(v.total)}</b></div>`).join('')
-        : `<div class="empty"><p>Belum ada data pada periode ini.</p></div>`}
-    </div>`;
-};
-
-// ================= KARYAWAN (ADMIN) =================
-VIEWS.karyawan = async () => {
-  const list = (await dbList('karyawan')).filter((k) => matchQ(k.nama, k.username));
-  $('#view').innerHTML = `
-    <button class="btn btn-primary" style="margin:4px 0 12px" data-karyawan-new><i class="fa-solid fa-user-plus"></i> Tambah Kasir</button>
-    <div class="card">
-      ${list.length ? list.map((k) => `
-        <div class="list-row">
-          <div class="info"><b>${esc(k.nama)}</b><small>@${esc(k.username)} &middot; ${k.aktif ? 'Aktif' : 'Nonaktif'}</small></div>
-          <div class="actions">
-            <button class="btn btn-ghost btn-sm" data-karyawan-toggle="${k.id}" data-aktif="${k.aktif ? '1' : '0'}">${k.aktif ? 'Nonaktifkan' : 'Aktifkan'}</button>
-            <button class="btn btn-danger btn-sm" data-karyawan-del="${k.id}"><i class="fa-solid fa-trash"></i></button>
-          </div>
-        </div>`).join('') : `<div class="empty"><div class="ico"><i class="fa-solid fa-user-gear"></i></div><p>Belum ada kasir.</p></div>`}
-    </div>`;
-};
-
-function formKaryawan() {
-  openModal('Tambah Kasir', `
-    <form id="form-kar">
-      <div class="field"><label>Nama Lengkap</label><input class="input" name="nama" required></div>
-      <div class="field"><label>Username</label><input class="input" name="username" required pattern="[a-z0-9_.]{3,}" title="Huruf kecil, angka, titik, atau garis bawah (min. 3 karakter)"></div>
-      <div class="field"><label>Password (min. 6 karakter)</label><input class="input" type="password" name="password" required minlength="6"></div>
-      <button class="btn btn-primary" type="submit">Simpan</button>
-    </form>`);
-  $('#form-kar').onsubmit = async (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    const username = String(f.get('username')).trim().toLowerCase();
-    const pass = String(f.get('password'));
-    const data = { nama: String(f.get('nama')).trim(), username, aktif: true };
-    if (IS_PREVIEW) {
-      await dbSave('karyawan', data);
-    } else {
-      // Password disimpan sebagai hash SHA-256 dengan salt acak, bukan teks biasa
-      const salt = randomSalt();
-      data.salt = salt;
-      data.passHash = await sha256(salt + pass);
-      const dup = await fdb.collection('karyawan').where('username', '==', username).limit(1).get();
-      if (!dup.empty) return toast('Username sudah dipakai', true);
-      await dbSave('karyawan', data);
-    }
-    closeModal(); toast('Kasir ditambahkan'); render();
-  };
-}
-
-// ================= PENGATURAN (ADMIN) =================
-VIEWS.pengaturan = async () => {
-  const s = await dbGetSettings();
-  $('#view').innerHTML = `
-    <div class="card" style="margin-top:4px">
-      <form id="form-usaha">
-        <div class="field"><label>Nama Usaha</label><input class="input" name="nama_usaha" required value="${esc(s.nama_usaha)}"></div>
-        <div class="field"><label>Alamat</label><input class="input" name="alamat" value="${esc(s.alamat)}"></div>
-        <div class="field"><label>Jam Operasional</label><input class="input" name="jam_buka" value="${esc(s.jam_buka)}" placeholder="08:00 - 17:00"></div>
-        <button class="btn btn-primary" type="submit">Simpan Pengaturan</button>
-      </form>
-    </div>`;
-  $('#form-usaha').onsubmit = async (e) => {
-    e.preventDefault();
-    const f = new FormData(e.target);
-    await dbSaveSettings({
-      nama_usaha: String(f.get('nama_usaha')).trim(),
-      alamat: String(f.get('alamat')).trim(),
-      jam_buka: String(f.get('jam_buka')).trim()
-    });
-    $('.sb-brand').lastChild.textContent = String(f.get('nama_usaha')).trim();
-    toast('Pengaturan disimpan');
-  };
-};
-
-// ================= AKSI ADMIN LAIN (LAYANAN / ADD-ON / KARYAWAN) =================
-async function editLayanan(id) {
-  const l = (await dbList('layanan')).find((x) => x.id === id);
-  if (l) formLayanan(l);
-}
-async function editAddon(id) {
-  const a = (await dbList('addon')).find((x) => x.id === id);
-  if (a) formAddon(a);
-}
-async function toggleKaryawan(id, aktifSekarang) {
-  await dbSave('karyawan', { aktif: !aktifSekarang }, id);
-  toast(aktifSekarang ? 'Kasir dinonaktifkan' : 'Kasir diaktifkan'); render();
-}
-
-// ================= PENGHUBUNG EVENT (DELEGASI) =================
-document.addEventListener('click', async (e) => {
-  const t = e.target;
-  const el = (sel) => t.closest(sel);
-  try {
-    if (el('#fab')) return openTransaksi();
-    if (el('#btn-logout') || el('#btn-hero-logout')) return logout();
-    if (el('#btn-filter')) return toast('Gunakan kolom pencarian untuk mencari');
-    if (el('#modal-close') || (t.id === 'modal')) return closeModal();
-
-    const nav = el('[data-nav]'); if (nav) return go(nav.dataset.nav);
-    const go_ = el('[data-go]'); if (go_) return go(go_.dataset.go);
-    const catGo = el('[data-cat-go]');
-    if (catGo) { kategori = catGo.dataset.catGo; return go('kasir'); }
-
-    const kat = el('[data-kat]'); if (kat) { kategori = kat.dataset.kat; return render(); }
-    const pilih = el('[data-pilih]'); if (pilih) return openTransaksi(pilih.dataset.pilih);
-    const range = el('[data-range]'); if (range) { laporanRange = range.dataset.range; return render(); }
-    const filter = el('[data-filter]'); if (filter) { antreanFilter = filter.dataset.filter; return render(); }
-
-    const cuci = el('[data-cuci]'); if (cuci) return ubahStatusCuci(cuci.dataset.cuci, cuci.dataset.to);
-    const bayar = el('[data-bayar]'); if (bayar) return tandaiLunas(bayar.dataset.bayar);
-    const hapusTx = el('[data-hapus-tx]'); if (hapusTx) return hapusTransaksi(hapusTx.dataset.hapusTx);
-
-    if (el('[data-layanan-new]')) return formLayanan();
-    const le = el('[data-layanan-edit]'); if (le) return editLayanan(le.dataset.layananEdit);
-    const ld = el('[data-layanan-del]'); if (ld) return hapusKoleksi('layanan', ld.dataset.layananDel, 'Layanan');
-    if (el('[data-addon-new]')) return formAddon();
-    const ae = el('[data-addon-edit]'); if (ae) return editAddon(ae.dataset.addonEdit);
-    const ad = el('[data-addon-del]'); if (ad) return hapusKoleksi('addon', ad.dataset.addonDel, 'Add-on');
-    const pd = el('[data-pelanggan-del]'); if (pd) return hapusKoleksi('pelanggan', pd.dataset.pelangganDel, 'Pelanggan');
-
-    if (el('[data-karyawan-new]')) return formKaryawan();
-    const kt = el('[data-karyawan-toggle]'); if (kt) return toggleKaryawan(kt.dataset.karyawanToggle, kt.dataset.aktif === '1');
-    const kd = el('[data-karyawan-del]'); if (kd) return hapusKoleksi('karyawan', kd.dataset.karyawanDel, 'Kasir');
-  } catch (err) {
-    console.error(err);
-    toast('Terjadi kesalahan: ' + err.message, true);
-  }
-});
-
-let searchTimer;
-$('#global-search').addEventListener('input', (e) => {
-  clearTimeout(searchTimer);
-  searchTimer = setTimeout(() => { searchQ = e.target.value.trim(); if (SEARCHABLE.includes(current)) render(); }, 250);
-});
-
-// ================= LOGIN =================
-function showLoginError(msg) {
-  const box = $('#login-error');
-  box.textContent = msg;
-  box.classList.remove('hidden');
-}
-
-$('#login-form').addEventListener('submit', async (e) => {
-  e.preventDefault();
-  const user = $('#login-user').value.trim();
-  const pass = $('#login-pass').value;
-  const btn = $('#login-btn');
-  $('#login-error').classList.add('hidden');
-  btn.disabled = true; btn.textContent = 'Memproses...';
-  try {
-    if (!IS_PREVIEW && auth.currentUser) await auth.signOut();
-    // Jika memakai email, login sebagai admin. Selain itu, login sebagai kasir.
-    session = user.includes('@') ? await loginAdmin(user, pass) : await loginKasir(user, pass);
-    showApp();
-  } catch (err) {
-    console.error(err);
-    showLoginError(err.code === 'auth/invalid-credential' || err.code === 'auth/wrong-password' ? 'Email atau password salah' : err.message);
-  } finally {
-    btn.disabled = false; btn.textContent = 'Masuk';
-  }
-});
-
-async function showApp() {
-  $('#login-screen').classList.add('hidden');
-  $('#app').classList.remove('hidden');
-  $('#hero-date').textContent = fmtHari(Date.now());
-  document.querySelectorAll('[data-admin]').forEach((el) => el.classList.toggle('hidden', session.role !== 'admin'));
-  try {
-    const s = await dbGetSettings();
-    $('.sb-brand').lastChild.textContent = s.nama_usaha;
-  } catch (_) { /* pakai nama default */ }
-  go('dashboard');
-}
-
-// ================= VIEW REGISTRASI =================
-
-// Pulihkan sesi admin setelah halaman dimuat ulang (mode produksi)
-if (!IS_PREVIEW) {
-  auth.onAuthStateChanged(async (u) => {
-    if (u && !u.isAnonymous && !session) {
-      try {
-        const adm = await fdb.collection('admin').doc(u.uid).get();
-        if (adm.exists) { session = { role: 'admin', nama: adm.data().nama || u.email }; showApp(); }
-      } catch (_) { /* biarkan di layar login */ }
-    }
-  });
-}
-
-if ('serviceWorker' in navigator) {
-  window.addEventListener('load', () => navigator.serviceWorker.register('sw.js').catch(console.error));
-}
-</script>
+<script type="module" src="js/landing.js"></script>
 </body>
 </html>
