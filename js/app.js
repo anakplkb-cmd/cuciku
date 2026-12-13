@@ -826,6 +826,12 @@ function formSlide(s = {}) {
         <div class="field"><label>Teks Tombol</label><input class="input" name="tombol_teks" value="${esc(s.tombol_teks || 'Lihat Layanan')}"></div>
         <div class="field"><label>Urutan</label><input class="input" type="number" min="1" name="urutan" value="${s.urutan || 1}"></div>
       </div>
+      <div class="field"><label>Tombol mengarah ke</label>
+        <select class="input" name="tujuan">
+          ${[['layanan', 'Bagian Layanan'], ['promo', 'Bagian Promo'], ['tentang', 'Bagian Keunggulan'], ['kontak', 'Bagian Kontak']]
+            .map(([v, l]) => `<option value="${v}" ${(s.tujuan || 'layanan') === v ? 'selected' : ''}>${l}</option>`).join('')}
+        </select>
+      </div>
       <div class="field">${switchHtml('aktif', s.aktif !== false, 'Tampilkan di landing page')}</div>
       <button class="btn btn-primary btn-block" type="submit"><i class="fa-solid fa-floppy-disk"></i> Simpan Slide</button>
     </form>`);
@@ -853,6 +859,7 @@ function formSlide(s = {}) {
       subjudul: String(f.get('subjudul') || '').trim(),
       tombol_teks: String(f.get('tombol_teks') || 'Lihat Layanan').trim(),
       urutan: Number(f.get('urutan')) || 1,
+      tujuan: String(f.get('tujuan') || 'layanan'),
       aktif: f.get('aktif') === 'on',
       gambar
     }, s.id);
@@ -931,9 +938,10 @@ VIEWS.pengaturan = async () => {
         <div class="field"><label>Nama Usaha</label><input class="input" name="nama_usaha" required value="${esc(s.nama_usaha)}"></div>
         <div class="field"><label>Tagline</label><input class="input" name="tagline" value="${esc(s.tagline)}" placeholder="Cuci motor dan mobil jadi kinclong"></div>
         <div class="row2">
-          <div class="field"><label>Telepon / WhatsApp</label><input class="input" name="telepon" value="${esc(s.telepon)}" placeholder="0812xxxx"></div>
+          <div class="field"><label>Telepon</label><input class="input" name="telepon" value="${esc(s.telepon)}" placeholder="0812xxxx"></div>
           <div class="field"><label>Jam Operasional</label><input class="input" name="jam_buka" value="${esc(s.jam_buka)}" placeholder="08:00 - 17:00"></div>
         </div>
+        <div class="field"><label>Nomor WhatsApp Customer Service</label><input class="input" name="wa_cs" value="${esc(s.wa_cs || '')}" placeholder="0812xxxx"><span class="hint">Dipakai tombol chat di landing page. Kosongkan untuk memakai nomor telepon.</span></div>
         <div class="field"><label>Alamat</label><textarea class="input" name="alamat" rows="2">${esc(s.alamat)}</textarea></div>
         <button class="btn btn-primary" type="submit"><i class="fa-solid fa-floppy-disk"></i> Simpan Pengaturan</button>
       </form>
@@ -971,7 +979,8 @@ VIEWS.pengaturan = async () => {
       tagline: String(f.get('tagline') || '').trim(),
       telepon: String(f.get('telepon') || '').trim(),
       jam_buka: String(f.get('jam_buka') || '').trim(),
-      alamat: String(f.get('alamat') || '').trim()
+      alamat: String(f.get('alamat') || '').trim(),
+      wa_cs: String(f.get('wa_cs') || '').trim()
     };
     await saveSettings(data);
     settings = { ...settings, ...data };

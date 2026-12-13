@@ -81,7 +81,7 @@ export async function dbDelete(col, id) {
 }
 
 export async function getSettings() {
-  const def = { nama_usaha: NAMA_DEFAULT, tagline: '', alamat: '', jam_buka: '', telepon: '', logo: '' };
+  const def = { nama_usaha: NAMA_DEFAULT, tagline: '', alamat: '', jam_buka: '', telepon: '', wa_cs: '', logo: '' };
   if (IS_PREVIEW) return { ...def, ...(mem.pengaturan.usaha || {}) };
   const d = await fdb.collection('pengaturan').doc('usaha').get();
   return { ...def, ...(d.exists ? d.data() : {}) };
