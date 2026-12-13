@@ -1,6 +1,6 @@
 // ================= KONFIGURASI =================
 // Ubah IS_PREVIEW menjadi false SAAT DEPLOY agar terhubung ke Firebase.
-export const IS_PREVIEW = true;
+export const IS_PREVIEW = false;
 
 // Tempel firebaseConfig dari Firebase Console (Project settings → Your apps → Web)
 export const firebaseConfig = {
