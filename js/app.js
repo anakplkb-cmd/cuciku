@@ -103,6 +103,13 @@ function hitungPromo(promo, subtotal) {
 }
 const promoLabel = (p) => p.tipe === 'persen' ? `Diskon ${p.nilai}%` : `Potongan ${rupiah(p.nilai)}`;
 
+// Error dari form (submit) yang tidak tertangkap sebelumnya gagal diam-diam. Sekarang selalu ditampilkan.
+window.addEventListener('unhandledrejection', (e) => {
+  console.error(e.reason);
+  toast('Gagal menyimpan: ' + friendlyError(e.reason), true);
+  e.preventDefault();
+});
+
 // ================= EVENT DELEGASI =================
 document.addEventListener('click', async (e) => {
   const t = e.target;
@@ -901,6 +908,7 @@ VIEWS.pengaturan = async () => {
   const s = settings || await getSettings();
   let logo = s.logo || '';
   $('#view').innerHTML = `
+    ${PREVIEW ? `<div class="preview-note" style="margin:4px 0 14px"><b>Mode Preview.</b> Perubahan hanya tersimpan sementara dan hilang saat halaman dimuat ulang. Set IS_PREVIEW = false di js/config.js agar tersimpan ke Firebase.</div>` : ''}
     <div class="card" style="margin-top:4px">
       <div class="card-head"><div><h3>Logo Usaha</h3><small>Dari perangkat Anda. Tampil di login, sidebar, dan landing page.</small></div></div>
       <div class="logo-edit">
