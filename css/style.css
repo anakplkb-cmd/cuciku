@@ -427,6 +427,7 @@ section[id],#promo,footer[id]{scroll-margin-top:84px}
   .lp-foot p{justify-content:center;text-align:left}
   .lp-foot h5{margin-bottom:8px}
   .lp-foot-links{justify-content:center}
+  .lp-foot-menu{display:none}
   .lp-foot-links a{padding:9px 16px;border-radius:var(--r-pill);background:#fff;border:1px solid var(--line);font-size:13px}
   .lp-foot-bottom{padding:16px}
 }
